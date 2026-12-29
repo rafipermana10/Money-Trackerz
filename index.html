@@ -9,7 +9,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #app{max-width:760px;margin:0 auto;padding:0 0 110px}
-header{padding:14px 16px 8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+header{padding:14px 16px 8px;background:var(--bg)}
 h1{font-size:19px;margin:0 0 10px;text-align:center}
 .top{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 .mp{background:#3a3a3a;border-radius:10px;padding:6px 8px;display:flex;align-items:center;gap:4px}
@@ -56,7 +56,7 @@ nav div{grid-template-columns:repeat(5,1fr)}
 .sk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#3a3a3a;margin:8px 0}.sk i{display:block;height:100%}
 #ts{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#333;border:1px solid var(--ac);color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90%;text-align:center}#ts.on{opacity:1;transform:translate(-50%,0)}
 </style></head><body>
-<div id="ts"></div><div id="app"><header id="hd"></header><main id="v"></main></div>
+<div id="ts"></div><input type="file" id="imf" accept=".json,application/json" hidden><div id="app"><header id="hd"></header><main id="v"></main></div>
 <nav><div><button data-t="r"><span>📋</span>Riwayat</button><button data-t="g"><span>📊</span>Grafik</button><button class="plus" id="ad" aria-label="Tambah">+</button><button data-t="p"><span>🎯</span>Planner</button><button data-t="l"><span>🧾</span>Laporan</button></div></nav>
 <div class="md" id="md" hidden><div class="sh">
 <div class="tg"><button id="t0" class="on">Pengeluaran</button><button id="t1">Pemasukan</button></div>
@@ -65,6 +65,7 @@ nav div{grid-template-columns:repeat(5,1fr)}
 <div class="md" id="lm" hidden><div class="sh"><b>Batas pengeluaran bulanan</b><label id="ll"></label><input id="lv" type="number" inputmode="numeric" min="0" placeholder="mis. 4000000"><button class="sv" id="ls">Simpan batas</button><button class="cn" id="lx">Hapus batas</button><button class="cn" id="lc">Batal</button></div></div>
 <div class="md" id="al" hidden><div class="sh"><b id="at" style="font-size:18px"></b><p id="ax" style="color:var(--mu)"></p><button class="sv" id="ao">Mengerti</button></div></div>
 <div class="md" id="cf" hidden><div class="sh"><b style="font-size:18px">Konfirmasi rencana</b><p id="cx" style="color:var(--mu)"></p><label>Tanggal pencatatan</label><input type="date" id="cd"><button class="sv" id="co">Ya, catat ke riwayat</button><button class="cn" id="cc">Batal</button></div></div>
+<div class="md" id="im" hidden><div class="sh"><b style="font-size:18px">Impor data</b><p id="imx" style="color:var(--mu)"></p><button class="sv" id="img">Gabungkan dengan data sekarang</button><button class="sv" id="imr" style="background:#3a3a3a;color:var(--tx)">Ganti semua data</button><button class="cn" id="imc">Batal</button></div></div>
 <script>
 const S='';
 const CT={Makanan:['🍴','#2fc79a'],Transportasi:['🚌','#d69a8e'],Belanja:['🛒','#e3ac2f'],Hiburan:['🎮','#2ecc40'],Pakaian:['👕','#f4a261'],Rumah:['🛋️','#2ecc40'],Telepon:['📱','#f472a8'],Amal:['🤝','#4aa3e0'],Kesehatan:['💙','#5b86f0'],Perbaikan:['🔧','#2fc79a'],Pendidikan:['🎓','#ff7a1a'],Elektronik:['🖥️','#8b7cf6'],Lainnya:['📦','#888'],Tabungan:['🏦','#3ddc84'],Gaji:['💼','#e3ac2f'],Bonus:['🏆','#2ecc40'],'Pemasukan lain':['💰','#2ecc40']};
@@ -85,7 +86,7 @@ function render(){
  let[s,e]=rng(),L=tx.filter(t=>t.d>=s&&t.d<=e),inc=sum(L.filter(t=>t.a>0)),ex=-sum(L.filter(t=>t.a<0));if(tab=='p'){const q=gp();inc=q.i||inc;ex=q.items.filter(x=>x.c!='Tabungan').reduce((a,x)=>a+x.a,0)}const df=inc-ex;
  const seg=(k,v,o)=>o.map(([x,t])=>`<button class="${v==x?'on':''}" onclick="${k}='${x}';render()">${t}</button>`).join('');
  $('#hd').innerHTML=`<h1>Pengelola Keuangan</h1><div class="top"><div class="mp"><button onclick="mv(-1)">‹</button><input type="month" id="mp" value="${ym}"><button onclick="mv(1)">›</button></div><div class="sm"><div>${tab=='p'?'Rencana pengeluaran':'Pengeluaran'}<b>${R(ex)}</b></div><div>${tab=='p'?'Pendapatan':'Pemasukan'}<b>${R(inc)}</b></div></div></div>
- <div class="sel"><div class="r"><small>Selisih ${tab=='p'?'rencana: gaji − pengeluaran':scope=='a'?'akumulasi s/d '+ML[+ym.slice(5)-1]:'gaji − pengeluaran'}</small><b class="${df<0?'':'pos'}" style="${df<0?'color:var(--rd)':''}">${df<0?'−':''}Rp ${R(Math.abs(df))}</b></div>${meter(inc,ex)}</div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="bt g2" style="padding:7px 12px;font-size:13px" onclick="exp()">💾 Simpan data</button><button class="bt g2" style="padding:7px 12px;font-size:13px" onclick="$('#imf').click()">📂 Impor data</button><small style="color:var(--mu);font-size:11px">${ST.bk?'Terakhir disimpan '+lb(ST.bk):'Belum pernah disimpan'}</small></div><div class="sel" style="margin-top:8px"><div class="r"><small>Selisih ${tab=='p'?'rencana: gaji − pengeluaran':scope=='a'?'akumulasi s/d '+ML[+ym.slice(5)-1]:'gaji − pengeluaran'}</small><b class="${df<0?'':'pos'}" style="${df<0?'color:var(--rd)':''}">${df<0?'−':''}Rp ${R(Math.abs(df))}</b></div>${meter(inc,ex)}</div>
  <div class="seg"><div>${seg('mode',mode,[['h','Harian'],['k','Kumulatif']])}</div><div>${seg('scope',scope,[['m','Bulan ini'],['a','Semua bulan']])}</div></div>`;
  $('#mp').onchange=ev=>{if(ev.target.value){ym=ev.target.value;render()}};
  $('#v').innerHTML=tab=='r'?hist(L):tab=='g'?graf(L,s,e):tab=='p'?plan():lap();
@@ -98,7 +99,7 @@ function hist(L){
  const g={};L.forEach(t=>(g[t.d]=g[t.d]||[]).push(t));
  return Object.keys(g).sort().reverse().map(d=>{const a=g[d],e=-sum(a.filter(t=>t.a<0)),i=sum(a.filter(t=>t.a>0));
   const r=mode=='h'?[e?'Pengeluaran: '+R(e):'',i?'Pemasukan: '+R(i):''].filter(Boolean).join(' · '):'Kum. keluar '+R(cum[d][0])+' · masuk '+R(cum[d][1]);
-  return`<div class="dh"><span>${lb(d)} &nbsp;${DN[dt(d).getUTCDay()]}</span><span>${r}</span></div>`+a.sort((x,y)=>y.id-x.id).map(t=>`<div class="row" onclick="selId=selId==${t.id}?0:${t.id};render()">${ic(t.c)}<div class="nm">${esc(t.n)}<small>${esc(t.c)}</small></div>${selId==t.id?`<button class="del" onclick="event.stopPropagation();rm(${t.id})">Hapus</button>`:''}<span class="am ${t.a>0?'pos':'neg'}">${t.a<0?'−':''}${R(Math.abs(t.a))}</span></div>`).join('')}).join('')}
+  return`<div class="dh"><span>${lb(d)} &nbsp;${DN[dt(d).getUTCDay()]}</span><span>${r}</span></div>`+a.sort((x,y)=>y.id-x.id).map(t=>`<div class="row" onclick="selId=selId==${t.id}?0:${t.id};render()">${ic(t.c)}<div class="nm">${esc(t.n)}<small>${esc(t.c)}</small></div>${selId==t.id?`<button class="del" style="background:var(--ac)" onclick="event.stopPropagation();oed(${t.id})">Edit</button><button class="del" onclick="event.stopPropagation();rm(${t.id})">Hapus</button>`:''}<span class="am ${t.a>0?'pos':'neg'}">${t.a<0?'−':''}${R(Math.abs(t.a))}</span></div>`).join('')}).join('')}
 function rm(id){tx=tx.filter(t=>t.id!=id);selId=0;save();render()}
 const W=720,H=240,PL=46,PR=8,PT=10,PB=26;
 function graf(L,s,e){
@@ -127,11 +128,11 @@ function lap(){
   return`<tr onclick="ym='${k}';tab='r';render()"><td>${MS[+k.slice(5)-1]} ${k.slice(2,4)}</td><td>${R(i2)}</td><td>${R(e2)}</td><td style="color:${i2-e2<0?'var(--rd)':'var(--gr)'}">${R(i2-e2)}</td><td>${i2?(e2/i2*100).toFixed(0)+'%':'-'}</td></tr>`}).join('');
  return`<div class="card"><h3>${mode=='k'?'Laporan kumulatif (dijumlahkan dari bulan pertama)':'Laporan per bulan'} · ketuk baris untuk membuka</h3><table><thead><tr><th>Bulan</th><th>${mode=='k'?'Kum. masuk':'Masuk'}</th><th>${mode=='k'?'Kum. keluar':'Keluar'}</th><th>Selisih</th><th>Terpakai</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td><b>Total</b></td><td><b>${R(TI)}</b></td><td><b>${R(TE)}</b></td><td><b>${R(TI-TE)}</b></td><td><b>${TI?(TE/TI*100).toFixed(0)+'%':'-'}</b></td></tr></tfoot></table></div>${ntc()}<div class="card"><small style="color:var(--mu)">Data tersimpan di browser perangkat ini. Bulan tanpa catatan (mis. September) bisa kamu isi lewat tombol +.</small></div>`}
 function fill(){$('#fc').innerHTML=(ty?IN:EX).map(c=>`<option>${c}</option>`).join('');$('#t0').classList.toggle('on',!ty);$('#t1').classList.toggle('on',!!ty)}
-$('#ad').onclick=()=>{ty=0;fill();$('#fd').value=td.slice(0,7)==ym?td:ym+'-01';$('#fn').value='';$('#fa').value='';$('#md').hidden=false};
+$('#ad').onclick=()=>{eid=0;$('#sv').textContent='Simpan';ty=0;fill();$('#fd').value=td.slice(0,7)==ym?td:ym+'-01';$('#fn').value='';$('#fa').value='';$('#md').hidden=false};
 $('#t0').onclick=()=>{ty=0;fill()};$('#t1').onclick=()=>{ty=1;fill()};$('#cn').onclick=()=>$('#md').hidden=true;
 $('#md').onclick=e=>{if(e.target.id=='md')e.target.hidden=true};
 $('#sv').onclick=()=>{const a=Math.abs(+$('#fa').value),d=$('#fd').value;if(!a||!d){$('#fa').focus();return}
- const c=$('#fc').value;tx.push({id:Date.now(),d,n:$('#fn').value.trim()||c,c,a:ty?a:-a});ym=d.slice(0,7);save();$('#md').hidden=true;render();toast((ty?'Pemasukan':'Pengeluaran')+' sebesar Rp '+R(a)+' berhasil diinput');if(!ty)setTimeout(()=>chk(ym),1800)};
+ const c=$('#fc').value,nw={d,n:$('#fn').value.trim()||c,c,a:ty?a:-a},ot=eid&&tx.find(x=>x.id==eid);if(ot)Object.assign(ot,nw);else tx.push({id:Date.now(),...nw});eid=0;ym=d.slice(0,7);save();$('#md').hidden=true;render();toast((ty?'Pemasukan':'Pengeluaran')+' sebesar Rp '+R(a)+(ot?' berhasil diperbarui':' berhasil diinput'));if(!ty)setTimeout(()=>chk(ym),1800)};
 document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
 function meter(inc,ex){const lim=scope=='m'?(ST.lim[ym]||0):0,ref=Math.max(inc,ex,lim)||1,p=lim?ex/lim*100:0,lp=lim/ref*100,col=lim?(p>=100?'var(--rd)':p>=80?'#ff9f43':'var(--ac)'):(inc&&ex>inc?'var(--rd)':'var(--ac)');
  return`<div class="bar"><i style="width:${Math.min(100,ex/ref*100)}%;background:${col}"></i>${lim?`<u style="left:${lp}%"><s style="${lp>80?'transform:translateX(-100%)':''}">Batas ${sh(lim)}</s></u>`:''}</div><small>${inc>0?'Terpakai '+(ex/inc*100).toFixed(0)+'% dari pemasukan':'Belum ada pemasukan'}${lim?` · ${p.toFixed(0)}% dari batas${p>=100?' (lewat Rp '+R(ex-lim)+')':' (sisa Rp '+R(lim-ex)+')'}`:''}</small>${scope=='m'?`<button class="gb" onclick="olm()">${lim?'Ubah batas':'⚙ Atur batas'}</button>`:''}`}
@@ -190,7 +191,20 @@ function rem(){const n=nt();if(!n.on)return;const now=new Date(),hm=String(now.g
 function ntg(){const n=nt();n.on=!n.on;sv2();if(n.on)ntp();else render();}
 function ntp(){if(!('Notification' in window)){toast('Browser ini tidak mendukung notifikasi sistem');render();return}Notification.requestPermission().then(()=>render()).catch(()=>render())}
 function ntc(){const n=nt(),pm='Notification' in window?Notification.permission:'tidak didukung';
- return`<div class="card"><h3>Pengingat dan notifikasi</h3><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span style="flex:1;font-size:14px">Ingatkan input harian pukul</span><input type="time" value="${n.t}" style="width:120px" onchange="nt().t=this.value;sv2()"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt ${n.on?'':'g2'}" onclick="ntg()">${n.on?'🔔 Pengingat aktif':'🔕 Aktifkan pengingat'}</button><button class="bt g2" onclick="ntp()">Izinkan notifikasi HP</button><button class="bt g2" onclick="notify('Jangan lupa input pengeluaranmu ya!')">Tes</button></div><small style="color:var(--mu);display:block;margin-top:8px">Izin notifikasi: ${pm}. Pengingat harian muncul saat aplikasi sedang terbuka atau dibuka kembali setelah jam itu, dan hanya jika hari itu belum ada pengeluaran tercatat.</small></div>`}
+ return`<div class="card"><h3>Pengingat dan notifikasi</h3><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span style="flex:1;font-size:14px">Ingatkan input harian pukul</span><input type="time" value="${n.t}" style="width:120px" onchange="nt().t=this.value;sv2()"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt ${n.on?'':'g2'}" onclick="ntg()">${n.on?'🔔 Pengingat aktif':'🔕 Aktifkan pengingat'}</button><button class="bt g2" onclick="ntp()">Izinkan notifikasi HP</button><button class="bt g2" onclick="ntt()">Tes</button></div><small style="color:var(--mu);display:block;margin-top:8px">Izin notifikasi: ${pm}. Pengingat harian muncul saat aplikasi sedang terbuka atau dibuka kembali setelah jam itu, dan hanya jika hari itu belum ada pengeluaran tercatat. Notifikasi tidak muncul saat aplikasi ditutup total.</small></div>`}
+let eid=0,IMP=null;
+function oed(id){const t=tx.find(x=>x.id==id);if(!t)return;eid=id;ty=t.a>0?1:0;fill();if(![...$('#fc').options].some(o=>o.value==t.c))$('#fc').add(new Option(t.c));$('#fc').value=t.c;$('#fd').value=t.d;$('#fn').value=t.n;$('#fa').value=Math.abs(t.a);$('#sv').textContent='Simpan perubahan';$('#md').hidden=false}
+function exp(){try{const b=new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),tx,st:ST},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='keuangan-backup-'+ds(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);ST.bk=ds(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));sv2();render();toast('Data disimpan ke file backup')}catch(e){toast('Gagal menyimpan file')}}
+$('#imf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!Array.isArray(j.tx))throw 0;let k=Date.now();IMP={tx:j.tx.filter(t=>t&&t.d&&typeof t.a=='number').map(t=>({id:t.id||k++,d:String(t.d).slice(0,10),n:String(t.n||t.c||''),c:String(t.c||'Lainnya'),a:t.a})),st:j.st||{}};$('#imx').textContent='File berisi '+IMP.tx.length+' transaksi. Gabungkan hanya menambah yang belum ada. Ganti semua akan menimpa data di perangkat ini.';$('#im').hidden=false}catch(x){toast('File tidak valid. Pakai file hasil Simpan data.')}};r.readAsText(f)};
+function imp(rep){const j=IMP,st=j.st||{};
+ if(rep){tx=j.tx;ST={lim:st.lim||{},pl:st.pl||{},nt:st.nt||ST.nt,bk:ST.bk}}
+ else{const key=t=>t.d+'|'+t.n+'|'+t.c+'|'+t.a,have=new Set(tx.map(key)),ids=new Set(tx.map(t=>t.id)),map={};let k=Date.now();
+  j.tx.forEach(t=>{if(have.has(key(t)))return;let id=t.id;if(ids.has(id))id=k++;map[t.id]=id;ids.add(id);tx.push({...t,id})});
+  ST.lim={...(st.lim||{}),...ST.lim};
+  Object.entries(st.pl||{}).forEach(([m,q])=>{if(!ST.pl[m]&&q&&Array.isArray(q.items)){q.items.forEach(x=>{if(x.tid){x.tid=map[x.tid];if(!x.tid)delete x.tid}});delete q.itid;ST.pl[m]=q}})}
+ save();sv2();$('#im').hidden=true;IMP=null;render();toast('Data berhasil diimpor')}
+$('#img').onclick=()=>imp(0);$('#imr').onclick=()=>imp(1);$('#imc').onclick=()=>{$('#im').hidden=true;IMP=null};
+function ntt(){const p='Notification' in window?Notification.permission:'x';if(p=='x')toast('Browser ini tidak mendukung notifikasi sistem');else if(p!='granted')toast('Izin notifikasi belum diberikan. Tekan Izinkan notifikasi HP.');else notify('Jangan lupa input pengeluaranmu ya!')}
 setInterval(rem,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rem()});setTimeout(rem,1500);
 setTimeout(()=>chk(td.slice(0,7)),400);
 render();
